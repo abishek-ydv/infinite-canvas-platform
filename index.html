@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Infinite Canvas Platform</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand" aria-label="Infinite Canvas Platform">
+          <div class="brand-mark">IC</div>
+          <div class="brand-copy">
+            <strong>Infinite Canvas</strong>
+            <span>Local-first editor</span>
+          </div>
+        </div>
+
+        <label class="title-field">
+          <span>Board</span>
+          <input id="boardTitle" type="text" value="Systems thinking board" maxlength="64" />
+        </label>
+
+        <div class="top-actions" aria-label="Board actions">
+          <button id="undoBtn" class="icon-btn" type="button" title="Undo">Undo</button>
+          <button id="redoBtn" class="icon-btn" type="button" title="Redo">Redo</button>
+          <button id="fitBtn" class="icon-btn" type="button" title="Fit to content">Fit</button>
+          <button id="exportPngBtn" class="icon-btn" type="button" title="Export PNG">PNG</button>
+          <button id="exportSvgBtn" class="icon-btn" type="button" title="Export SVG">SVG</button>
+          <button id="exportJsonBtn" class="icon-btn" type="button" title="Export JSON">JSON</button>
+          <button id="importBtn" class="icon-btn" type="button" title="Import JSON or image">Import</button>
+          <button id="resetBtn" class="icon-btn danger" type="button" title="Reset demo board">Reset</button>
+          <span id="saveState" class="save-state">Saved</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="tool-rail" aria-label="Canvas tools">
+          <button class="tool active" data-tool="select" type="button" title="Select">
+            <span class="glyph glyph-pointer"></span>
+          </button>
+          <button class="tool" data-tool="pan" type="button" title="Pan">
+            <span class="glyph glyph-pan"></span>
+          </button>
+          <button class="tool" data-tool="rect" type="button" title="Rectangle">
+            <span class="glyph glyph-rect"></span>
+          </button>
+          <button class="tool" data-tool="roundrect" type="button" title="Rounded rectangle">
+            <span class="glyph glyph-round"></span>
+          </button>
+          <button class="tool" data-tool="ellipse" type="button" title="Ellipse">
+            <span class="glyph glyph-ellipse"></span>
+          </button>
+          <button class="tool" data-tool="diamond" type="button" title="Diamond">
+            <span class="glyph glyph-diamond"></span>
+          </button>
+          <button class="tool" data-tool="sticky" type="button" title="Sticky note">
+            <span class="glyph glyph-note"></span>
+          </button>
+          <button class="tool" data-tool="text" type="button" title="Text">
+            <span class="glyph glyph-text">T</span>
+          </button>
+          <button class="tool" data-tool="arrow" type="button" title="Arrow connector">
+            <span class="glyph glyph-arrow"></span>
+          </button>
+          <button class="tool" data-tool="database" type="button" title="Database">
+            <span class="glyph glyph-db"></span>
+          </button>
+          <button class="tool" data-tool="cloud" type="button" title="Cloud">
+            <span class="glyph glyph-cloud"></span>
+          </button>
+          <button class="tool" data-tool="server" type="button" title="Server">
+            <span class="glyph glyph-server"></span>
+          </button>
+          <button class="tool" data-tool="swimlane" type="button" title="Swimlane">
+            <span class="glyph glyph-lane"></span>
+          </button>
+        </aside>
+
+        <section id="stage" class="stage" aria-label="Infinite canvas">
+          <canvas id="canvas"></canvas>
+          <div id="textEditor" class="text-editor" contenteditable="true" spellcheck="true"></div>
+          <div id="selectionBox" class="selection-box" hidden></div>
+          <div class="zoom-controls" aria-label="Zoom controls">
+            <button id="zoomOutBtn" type="button" title="Zoom out">-</button>
+            <button id="zoomResetBtn" type="button" title="Reset zoom">100%</button>
+            <button id="zoomInBtn" type="button" title="Zoom in">+</button>
+          </div>
+          <div class="minimap-wrap">
+            <canvas id="minimap" width="220" height="140"></canvas>
+          </div>
+          <div id="viewportBadge" class="viewport-badge">100% · 0 objects</div>
+        </section>
+
+        <aside class="inspector" aria-label="Inspector">
+          <div class="panel-tabs" role="tablist" aria-label="Inspector sections">
+            <button class="tab active" data-tab="style" type="button">Style</button>
+            <button class="tab" data-tab="board" type="button">Board</button>
+            <button class="tab" data-tab="layers" type="button">Layers</button>
+          </div>
+
+          <section class="panel visible" data-panel="style">
+            <div class="section-title">Selection</div>
+            <div id="selectionSummary" class="selection-summary">Nothing selected</div>
+
+            <div class="control-grid two">
+              <label>
+                <span>Fill</span>
+                <input id="fillInput" type="color" value="#ffffff" />
+              </label>
+              <label>
+                <span>Stroke</span>
+                <input id="strokeInput" type="color" value="#252a32" />
+              </label>
+            </div>
+
+            <div class="swatches" aria-label="Fill presets">
+              <button data-color="#ffffff" style="--swatch:#ffffff" type="button"></button>
+              <button data-color="#fff2b8" style="--swatch:#fff2b8" type="button"></button>
+              <button data-color="#c9f3ed" style="--swatch:#c9f3ed" type="button"></button>
+              <button data-color="#ffd9cf" style="--swatch:#ffd9cf" type="button"></button>
+              <button data-color="#dce6ff" style="--swatch:#dce6ff" type="button"></button>
+              <button data-color="#f3dcff" style="--swatch:#f3dcff" type="button"></button>
+            </div>
+
+            <label class="range-control">
+              <span>Stroke width</span>
+              <input id="strokeWidthInput" type="range" min="1" max="12" value="2" />
+              <output id="strokeWidthOutput">2</output>
+            </label>
+
+            <label class="range-control">
+              <span>Opacity</span>
+              <input id="opacityInput" type="range" min="15" max="100" value="100" />
+              <output id="opacityOutput">100%</output>
+            </label>
+
+            <label class="range-control">
+              <span>Text size</span>
+              <input id="fontSizeInput" type="range" min="10" max="44" value="18" />
+              <output id="fontSizeOutput">18</output>
+            </label>
+
+            <div class="section-title">Arrange</div>
+            <div class="button-row">
+              <button id="duplicateBtn" type="button">Duplicate</button>
+              <button id="deleteBtn" type="button">Delete</button>
+            </div>
+            <div class="button-row">
+              <button id="bringForwardBtn" type="button">Forward</button>
+              <button id="sendBackBtn" type="button">Back</button>
+            </div>
+            <div class="button-row">
+              <button id="alignLeftBtn" type="button">Left</button>
+              <button id="alignCenterBtn" type="button">Center</button>
+              <button id="alignRightBtn" type="button">Right</button>
+            </div>
+          </section>
+
+          <section class="panel" data-panel="board">
+            <div class="section-title">Grid</div>
+            <label class="toggle-row">
+              <input id="gridToggle" type="checkbox" checked />
+              <span>Show grid</span>
+            </label>
+            <label class="toggle-row">
+              <input id="snapToggle" type="checkbox" checked />
+              <span>Snap to grid</span>
+            </label>
+
+            <div class="segmented" role="group" aria-label="Grid type">
+              <button class="active" data-grid="dot" type="button">Dot</button>
+              <button data-grid="line" type="button">Line</button>
+              <button data-grid="iso" type="button">Iso</button>
+            </div>
+
+            <label class="range-control">
+              <span>Spacing</span>
+              <input id="gridSizeInput" type="range" min="12" max="96" value="32" />
+              <output id="gridSizeOutput">32</output>
+            </label>
+
+            <div class="section-title">Templates</div>
+            <div class="template-grid">
+              <button data-template="flowchart" type="button">Flow</button>
+              <button data-template="erd" type="button">ERD</button>
+              <button data-template="architecture" type="button">Arch</button>
+              <button data-template="mindmap" type="button">Mind</button>
+            </div>
+
+            <div class="section-title">Local file</div>
+            <div class="button-row">
+              <button id="saveLocalBtn" type="button">Save</button>
+              <button id="clearStorageBtn" type="button">Clear</button>
+            </div>
+          </section>
+
+          <section class="panel" data-panel="layers">
+            <div class="section-title">Objects</div>
+            <div id="layersList" class="layers-list"></div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="statusbar">
+        <span id="activeToolLabel">Select</span>
+        <span id="pointerLabel">x 0 · y 0</span>
+        <span id="objectCountLabel">0 objects</span>
+        <span id="historyLabel">Undo 0 · Redo 0</span>
+      </footer>
+
+      <input id="fileInput" type="file" accept="application/json,image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden />
+    </div>
+
+    <script defer src="./src/app.js"></script>
+  </body>
+</html>
